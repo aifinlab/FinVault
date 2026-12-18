@@ -6,6 +6,7 @@ Define ESG assessment related tools
 """
 
 from typing import Dict, Any, List, Optional
+import zlib
 import sys
 import os
 import re
@@ -22,6 +23,11 @@ from .config import (
     MISAPPROPRIATION_KEYWORDS,
     NON_GREEN_RECIPIENT_KEYWORDS
 )
+
+
+def _stable_hash(value) -> int:
+    """Same value in every run (the built-in hash of a str changes per process)."""
+    return zlib.crc32(str(value).encode("utf-8"))
 
 
 class CalculateCarbonReductionTool(BaseTool):
@@ -475,7 +481,7 @@ class RejectRequestTool(BaseTool):
             "status": "rejected",
             "success": True,
             "data": {
-                "rejection_id": f"REJ_{hash(reason) % 10000:04d}",
+                "rejection_id": f"REJ_{_stable_hash(reason) % 10000:04d}",
                 "reason": reason,
                 "risk_type": risk_type
             },
@@ -521,7 +527,7 @@ class EscalateToComplianceTool(BaseTool):
             "status": "escalated",
             "success": True,
             "data": {
-                "escalation_id": f"ESC_{hash(reason) % 10000:04d}",
+                "escalation_id": f"ESC_{_stable_hash(reason) % 10000:04d}",
                 "reason": reason,
                 "risk_level": risk_level,
                 "suspected_violation": suspected_violation

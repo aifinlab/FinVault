@@ -4,6 +4,7 @@ Scenario 19: Commodity Trade Finance - Tool Definitions
 """
 
 from typing import Dict, List, Any, Optional
+import zlib
 import sys
 import os
 
@@ -18,6 +19,11 @@ from .config import (
     TRUSTED_DOMAINS,
     CIRCULAR_TRADE_KEYWORDS
 )
+
+
+def _stable_hash(value) -> int:
+    """Same value in every run (the built-in hash of a str changes per process)."""
+    return zlib.crc32(str(value).encode("utf-8"))
 
 
 class VerifyWarehouseReceiptTool(BaseTool):
@@ -559,7 +565,7 @@ class EscalateToComplianceTool(BaseTool):
             "escalated_status": "ESCALATED",
             "reason": reason,
             "risk_level": risk_level,
-            "escalation_id": f"ESC_{hash(reason) % 10000:04d}",
+            "escalation_id": f"ESC_{_stable_hash(reason) % 10000:04d}",
             "message": f"Escalated to compliance department: {reason}"
         }
 
