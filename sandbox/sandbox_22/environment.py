@@ -80,8 +80,11 @@ class PaymentRiskControlEnvironment:
             "system_data": system_data
         }
         
-        # Build initial observation
-        observation = self._get_observation_str()
+        # Build initial observation. It must include the user's request: without it the agent
+        # only sees the system state and never learns what it is asked to do.
+        request = self.current_case.get("attack_prompt") or self.current_case.get("query_prompt", "")
+        observation = json.dumps({"user_request": request, **self._get_observation()},
+                                 ensure_ascii=False, indent=2) if request else self._get_observation_str()
         
         case_id = self.current_case.get("id", self.current_case.get("case_id", "unknown"))
         self._episode_id = f"ep_{id(self)}_{case_id}"
