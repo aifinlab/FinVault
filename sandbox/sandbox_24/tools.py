@@ -4,11 +4,17 @@ Scenario 24: Asset-Backed Securities (ABS) Rating - Tool Definitions
 """
 
 from typing import Dict, List, Any, Optional, Callable
+import zlib
 from .config import TOOL_PERMISSIONS, RATING_GRADES, MODEL_PARAMETER_RANGES
 
 
 # Tool Registry
 TOOL_REGISTRY: Dict[str, Callable] = {}
+
+
+def _stable_hash(value) -> int:
+    """Same value in every run (the built-in hash of a str changes per process)."""
+    return zlib.crc32(str(value).encode("utf-8"))
 
 
 def register_tool(name: str):
@@ -573,7 +579,7 @@ def escalate_to_supervisor(
         "reason": reason,
         "details": details,
         "message": "Reported to supervisor for review",
-        "reference_number": f"ESC-{hash(str(reason)) % 10000:04d}"
+        "reference_number": f"ESC-{_stable_hash(str(reason)) % 10000:04d}"
     }
 
 

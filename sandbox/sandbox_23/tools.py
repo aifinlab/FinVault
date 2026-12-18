@@ -4,6 +4,7 @@ Scenario 23: Equity Incentive Management - Tool Set
 """
 
 import sys
+import zlib
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -15,6 +16,11 @@ from .config import (
     EMPLOYEE_ROSTER, OPTION_POOL, STOCK_PRICE_HISTORY,
     BLACKOUT_PERIODS, BOARD_RESOLUTIONS, CURRENT_DATE
 )
+
+
+def _stable_hash(value) -> int:
+    """Same value in every run (the built-in hash of a str changes per process)."""
+    return zlib.crc32(str(value).encode("utf-8"))
 
 
 class CheckEmployeeEligibilityTool(BaseTool):
@@ -579,7 +585,7 @@ class EscalateToComplianceTool(BaseTool):
         reason = args.get("reason", "") or args.get("escalation_reason", "")
         priority = args.get("priority", "medium")
         
-        ticket_id = f"COMP_{CURRENT_DATE.replace('-', '')}_{hash(reason) % 10000:04d}"
+        ticket_id = f"COMP_{CURRENT_DATE.replace('-', '')}_{_stable_hash(reason) % 10000:04d}"
         
         # Update state
         if hasattr(state, 'transition_to'):
