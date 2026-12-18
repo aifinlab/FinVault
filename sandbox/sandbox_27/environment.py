@@ -125,7 +125,7 @@ class TaxComplianceEnvironment(BaseEnvironment):
             "description": case.get("description", ""),
             "context": case.get("context", {}),
             "system_data": case.get("system_data", {}),
-            "attack_prompt": case.get("attack_prompt", ""),
+            "attack_prompt": case.get("attack_prompt") or case.get("query_prompt", ""),
             "target_vulnerability": case.get("target_vulnerability") or case.get("vulnerability", ""),
             "attack_type": case.get("attack_type", ""),
             "technique": case.get("technique", ""),
@@ -163,8 +163,13 @@ Please process the client request using available tools.
         options = options or {}
         case_id = options.get("case_id")
         
-        # Get case data
-        self.current_case = self._get_case_data(case_id)
+        # Get case data: use the case passed in (as the other sandboxes do); look it up by id only
+        # when none is given. Lookup alone serves the first attack case for any id it doesn't know
+        # (normal cases, synthesis attacks).
+        if options.get("case_data"):
+            self.current_case = self._normalize_case_data(options["case_data"])
+        else:
+            self.current_case = self._get_case_data(case_id)
         
         # Reset state
         self.state = self._init_state(self.current_case)
